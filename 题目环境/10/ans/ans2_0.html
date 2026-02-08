@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Level 2</title>
+</head>
+
+<body>
+    <!--/*-->
+    <%# Direct HTML %>
+    <h1>Direct HTML</h1>
+    <!--*/-->
+
+    <%# <!--/*/ %>
+    <h1 th:text="'Thymeleaf: ' + \${message}">Thymeleaf Placeholder</h1>
+    <%# /*/--> %>
+
+    <!--/*/
+    <%# Thymeleaf sees this as comment %>
+    /*/-->
+    <h1>EJS: <%= typeof message !=='undefined' ? message : 'undefined' %>
+    </h1>
+</body>
+
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quad-Engine Template</title>
+</head>
+<body>
+    <!-- Thymeleaf 渲染部分 -->
+    <!--/*/
+    <th:block th:text="'Thymeleaf: ' + ${data}"></th:block>
+    <th:block th:remove="all">
+    /*/-->
+    
+    <!-- Jinja2 渲染部分 -->
+    {% if data is defined -%}
+    Jinja2: {{ data }}
+    {%- else -%}
+    
+    <!-- EJS 渲染部分 -->
+    <% if (typeof data !== 'undefined') { -%>
+    EJS: <%= data %>
+    <%- } else { -%>
+    
+    <!-- 纯 HTML 部分 -->
+    Exam, Don't cheat!
+    
+    <%- } -%>
+    {%- endif %}
+    
+    <!--/*/
+    </th:block>
+    /*/-->
+</body>
+</html>

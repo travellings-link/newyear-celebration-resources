@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Level 3</title>
+</head>
+<body>
+    {# <!--/*--> #}
+    <%# Pure HTML %>
+    <div>Exam, Don't cheat!</div>
+    {# <!--*/--> #}
+    
+    {# <!--/*/ #}
+    <%# EJS comment %>
+    <div th:text="'Thymeleaf: ' + \${data}">TH</div>
+    {# /*/--> #}
+    <%# End EJS comment %>
+    
+    <!--/*/
+    {# Jinja2 Block #}
+    <div>Jinja2: {{ data }}</div>
+    /*/-->
+    
+    {#
+    <!--/*-->
+    <div>EJS: <%= typeof data !== 'undefined' ? data : 'N/A' %></div>
+    <!--*/-->
+    #}
+</body>
+</html>

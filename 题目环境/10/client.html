@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>拼好模</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 0;
+            padding: 2rem;
+            background: #f5f5f5;
+        }
+
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 20px 50px rgba(15, 20, 25, 0.1);
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 1.8rem;
+        }
+
+        h2 {
+            margin-bottom: 0.4rem;
+        }
+
+        form {
+            display: grid;
+            gap: 1rem;
+        }
+
+        label {
+            font-weight: 600;
+        }
+
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            font-family: inherit;
+            font-size: 1rem;
+            padding: 0.6rem 0.75rem;
+            border: 1px solid #d0d7de;
+            border-radius: 8px;
+            min-height: 340px;
+            line-height: 1.45;
+            resize: vertical;
+        }
+
+        button {
+            appearance: none;
+            border: none;
+            border-radius: 8px;
+            background: #0969da;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            justify-self: start;
+        }
+
+        button:disabled {
+            background: #b6c2ce;
+            cursor: not-allowed;
+        }
+
+        pre {
+            background: #0d1117;
+            color: #d0d7de;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow: auto;
+            max-height: 360px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        #problem-statement {
+            background: #f0f6ff;
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid #d0d7de;
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>第一届模板高手挑战赛</h1>
+        <p>选择题目即可加载对应的基础模板与题面简介，点击按钮即可进行校验。</p>
+
+        <section>
+            <h2>题目描述</h2>
+            <div id="problem-statement">正在加载题面...</div>
+        </section>
+
+        <form id="validator-form">
+            <label>
+                题号
+                <select id="questionNumber" name="questionNumber" required>
+                    <option value="1">题目 1</option>
+                    <option value="2">题目 2</option>
+                    <option value="3">题目 3</option>
+                    <option value="4">题目 4</option>
+                </select>
+            </label>
+
+            <label>
+                模板内容
+                <textarea id="code" name="code"></textarea>
+            </label>
+
+            <button type="submit">验证答案</button>
+        </form>
+
+        <section id="result-section" hidden>
+            <h2>结果</h2>
+            <pre id="result-output">等待响应...</pre>
+            <div id="flag-output"></div>
+        </section>
+    </main>
+
+    <script>
+        const form = document.getElementById('validator-form');
+        const outputSection = document.getElementById('result-section');
+        const output = document.getElementById('result-output');
+        const flagOutput = document.getElementById('flag-output');
+        const problemContainer = document.getElementById('problem-statement');
+
+        const API_URL = '/validate';
+        const baseTemplateCache = {};
+        const problemStatements = {};
+        let populateRequestId = 0;
+
+        async function getBaseTemplate(questionNumber) {
+            if (baseTemplateCache[questionNumber]) {
+                return baseTemplateCache[questionNumber];
+            }
+            const filePath = `./base_ans${questionNumber}.html`;
+            const response = await fetch(filePath);
+            if (!response.ok) {
+                throw new Error(`无法加载 ${filePath}（状态码 ${response.status}）`);
+            }
+            const text = await response.text();
+            baseTemplateCache[questionNumber] = text;
+            return text;
+        }
+
+        function sanitizeMarkdown(text) {
+            return text
+                .replace(/```[\s\S]*?```/g, '')
+                .replace(/\*\*(.*?)\*\*/g, '$1')
+                .replace(/`/g, '')
+                .replace(/^\s*[-*]\s+/gm, '• ')
+                .replace(/^#+\s*/gm, '')
+                .trim();
+        }
+
+        function parseProblemMarkdown(markdown) {
+            const lines = markdown.split(/\r?\n/);
+            const sections = {};
+            const numeralMap = {
+                '一': 1,
+                '二': 2,
+                '三': 3,
+                '四': 4
+            };
+            let currentNumber = null;
+            let buffer = [];
+
+            const flush = () => {
+                if (currentNumber !== null) {
+                    sections[currentNumber] = sanitizeMarkdown(buffer.join('\n'));
+                }
+                buffer = [];
+            };
+
+            for (const line of lines) {
+                const match = line.match(/^##\s*题目([一二三四])/);
+                if (match) {
+                    flush();
+                    currentNumber = numeralMap[match[1]] ?? null;
+                    continue;
+                }
+
+                if (currentNumber !== null) {
+                    buffer.push(line);
+                }
+            }
+
+            flush();
+            return sections;
+        }
+
+        function displayProblem(questionNumber) {
+            const statement = problemStatements[questionNumber];
+            if (statement) {
+                problemContainer.textContent = statement;
+            } else if (Object.keys(problemStatements).length === 0) {
+                problemContainer.textContent = '正在加载题面...';
+            } else {
+                problemContainer.textContent = '未在 a.md 中找到该题目的题面内容。';
+            }
+        }
+
+        function renderValidationOutput(data) {
+            if (!data) {
+                return '服务器没有返回内容。';
+            }
+
+            if (typeof data.error === 'string') {
+                return `服务器返回错误：${data.error}`;
+            }
+
+            if (typeof data.formatted === 'string' && data.formatted.trim().length > 0) {
+                return data.formatted;
+            }
+
+            const result = data.result;
+            if (result?.parsedResults && result?.expectedResults) {
+                const lines = [];
+                lines.push(`题目 ${result.questionNumber} 验证结果`);
+                lines.push(`总体状态：${result.allPassed ? '✅ 通过' : '❌ 未通过'}`);
+
+                for (const [engine, actual] of Object.entries(result.parsedResults)) {
+                    const expected = result.expectedResults?.[engine] ?? '';
+                    const passed = result.passed?.[engine] ?? false;
+                    lines.push('');
+                    lines.push(`${engine.toUpperCase()}`);
+                    lines.push(`  预期：${expected}`);
+                    lines.push(`  实际：${actual}`);
+                    lines.push(`  状态：${passed ? '✅ 通过' : '❌ 未通过'}`);
+                }
+
+                return lines.join('\n');
+            }
+
+            return JSON.stringify(data, null, 2);
+        }
+
+        let errorCount = 0;
+
+        function renderFlagMessage(data, responseOk) {
+            if (!data) {
+                return '请求未完成。';
+            }
+
+            if (typeof data.error === 'string') {
+                return responseOk ? '服务器返回错误。' : '请求未完成。';
+            }
+
+            if (data.success && typeof data.flag === 'string') {
+                return `🎉 Make Template Language Great Again: ${data.flag}`;
+            }
+
+            if (data.result?.allPassed === false) {
+                errorCount++;
+                console.log('错误次数：', errorCount);
+                if (errorCount > 0 && (errorCount % 7 === 0 || errorCount % 13 === 0)) {
+                    return 'T氏の話を信じるな';
+                } else {
+                    return '暂未解锁 Flag，加油！';
+                }
+            }
+
+            return responseOk ? '请求已完成。' : '请求未完成。';
+        }
+
+        async function populateQuestion(questionNumber) {
+            const numericNumber = Number(questionNumber);
+            const requestId = ++populateRequestId;
+            displayProblem(numericNumber);
+
+            try {
+                const template = await getBaseTemplate(numericNumber);
+                if (requestId === populateRequestId) {
+                    document.getElementById('code').value = template;
+                }
+            } catch (error) {
+                if (requestId === populateRequestId) {
+                    document.getElementById('code').value = `<!-- 加载基础模板失败：${error.message} -->`;
+                }
+            }
+        }
+
+        async function loadProblemStatements() {
+            try {
+                const response = await fetch('./description.md');
+                if (!response.ok) {
+                    throw new Error(`无法加载描述文档（状态码 ${response.status}）`);
+                }
+                const markdown = await response.text();
+                const parsed = parseProblemMarkdown(markdown);
+                Object.assign(problemStatements, parsed);
+                displayProblem(Number(document.getElementById('questionNumber').value));
+            } catch (error) {
+                problemContainer.textContent = `加载题面失败：${error.message}`;
+            }
+        }
+
+        form.addEventListener('change', (event) => {
+            if (event.target.id === 'questionNumber') {
+                void populateQuestion(event.target.value);
+            }
+        });
+
+        void loadProblemStatements();
+        void populateQuestion('1');
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const submitButton = form.querySelector('button');
+            submitButton.disabled = true;
+            outputSection.hidden = false;
+            output.textContent = '正在发送请求...';
+
+            flagOutput.textContent = '等待结果...';
+
+            const payload = {
+                questionNumber: Number(document.getElementById('questionNumber').value),
+                code: document.getElementById('code').value
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                let data = null;
+                try {
+                    data = await response.json();
+                } catch (parseError) {
+                    output.textContent = `无法解析服务器响应：${parseError.message}`;
+                    flagOutput.textContent = '请求未完成。';
+                    return;
+                }
+
+                output.textContent = renderValidationOutput(data);
+                flagOutput.textContent = renderFlagMessage(data, response.ok);
+            } catch (error) {
+                output.textContent = `请求失败：${error.message}`;
+                flagOutput.textContent = '请求未完成。';
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>

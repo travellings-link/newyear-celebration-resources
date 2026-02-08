@@ -1,0 +1,31 @@
+{
+  "name": "template-polyglot-validator",
+  "version": "1.0.0",
+  "description": "Template Polyglot Validator server built with Fastify.",
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js"
+  },
+  "keywords": [
+    "template",
+    "validator",
+    "fastify",
+    "thymeleaf",
+    "ejs",
+    "jinja2",
+    "pug"
+  ],
+  "author": "HowieHz",
+  "homepage": "https://howiehz.top",
+  "license": "MIT",
+  "dependencies": {
+    "@fastify/static": "^8.3.0",
+    "fastify": "^5.6.2"
+  },
+  "devDependencies": {
+    "ejs": "^3.1.10",
+    "nunjucks": "^3.2.4",
+    "pug": "^3.0.3"
+  }
+}

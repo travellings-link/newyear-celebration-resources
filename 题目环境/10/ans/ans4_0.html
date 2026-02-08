@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Level 4</title>
+</head>
+<body>
+    <!--jinja-gate-->{# <!--/*--> #}
+    <%# //- #}
+    <h1>1cAmHF8</h1>
+    <%# //- #}
+    <!--jinja-gate-->{# <!--*/--> #}
+    
+    //- {# <!--/*/ #}
+    <%# Thymeleaf Block %>
+    <h1 th:text="'Thymeleaf: ' + \${value}">TH</h1>
+    //- {# /*/--> #}
+    <%# End %>
+    
+    <!--/*/
+    <!--jinja-gate-->{# Jinja2 Visible #}
+    <h1>Jinja2: {{ value }}</h1> /*/-->
+    
+    <!--jinja-gate-->{#
+    <!--/*-->
+    //-
+    <h1>EJS: <%= typeof value !== 'undefined' ? value : 'Not defined' %></h1><!--*/-->#}
+    
+    //- Pug Comment
+    //-
+      <!--jinja-gate-->{# <!--/*--> #}
+      <%# Pug sees this %>
+    //-
+    h1= 'Pug: ' + (typeof value !== 'undefined' ? value : 'undefined')
+</body>
+</html>
