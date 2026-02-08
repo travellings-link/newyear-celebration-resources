@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Penta-Engine HGroup</title>
+</head>
+<body>
+    <hgroup>
+        <!--jinja-gate-->{# <!--/*--> #}
+        <h2>1cAmHF8</h2>
+        <!--jinja-gate-->{# <!--*/--> #}
+
+        <!--/*/
+        <h2 th:text="'Thymeleaf: ' + ${value}">Thymeleaf slot</h2> /*/-->
+
+        <!--/*/
+        <div th:remove="all">Jinja2: {{ value }}</div> /*/-->
+
+        <!--jinja-gate-->{#
+        <!--/*-->
+        <div>EJS: <%= typeof value !== 'undefined' ? value : 'Missing' %></div><!--*/-->#}
+    </hgroup>
+
+        //- Dedicated for Pug rendering
+        h1= 'Pug: ' + (typeof value !== 'undefined' ? value : 'undefined')
+</body>
+</html>

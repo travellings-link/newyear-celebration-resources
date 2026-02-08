@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quad Engine Switchboard</title>
+</head>
+<body>
+    <article>
+        {# <!--/*--> #}
+        <p>Exam, Don't cheat!</p>
+        {# <!--*/--> #}
+
+        <!--/*/
+        <p th:text="'Thymeleaf: ' + ${data}">Thymeleaf placeholder</p>
+        /*/-->
+
+        <!--/*/
+        <p th:remove="all">Jinja2: {{ data }}</p>
+        /*/-->
+
+        {#
+        <!--/*-->
+        <p>EJS: <%= typeof data !== 'undefined' ? data : 'Missing' %></p>
+        <!--*/-->
+        #}
+    </article>
+</body>
+</html>

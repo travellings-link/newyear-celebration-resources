@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Penta-Engine Figure</title>
+</head>
+<body>
+    <figure>
+        <!--jinja-gate-->{# <!--/*--> #}
+        <figcaption>1cAmHF8</figcaption>
+        <!--jinja-gate-->{# <!--*/--> #}
+
+        <!--/*/
+        <figcaption th:text="'Thymeleaf: ' + ${value}">Th figure</figcaption> /*/-->
+
+        <!--/*/
+        <figcaption th:remove="all">Jinja2: {{ value }}</figcaption> /*/-->
+
+        <!--jinja-gate-->{#
+        <!--/*-->
+        <figcaption>EJS: <%= typeof value !== 'undefined' ? value : 'Fallback' %></figcaption><!--*/-->#}
+    </figure>
+
+        //- Pug-only caption
+        h1= 'Pug: ' + (typeof value !== 'undefined' ? value : 'undefined')
+</body>
+</html>

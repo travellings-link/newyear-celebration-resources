@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Multi-Engine Template</title>
+</head>
+<body>
+    <!-- Thymeleaf: 使用解析器注释 -->
+    <!--/*/
+    <div th:text="'Thymeleaf: ' + ${message}" th:remove="tag"></div>
+    <div th:remove="all">
+    /*/-->
+    
+    <!-- EJS: 条件渲染 -->
+    <% if (typeof message !== 'undefined') { %>
+    EJS: <%= message %>
+    <% } else { %>
+    
+    <!-- 静态 HTML: 默认显示 -->
+    Direct HTML
+    
+    <% } %>
+    <!--/*/
+    </div>
+    /*/-->
+</body>
+</html>

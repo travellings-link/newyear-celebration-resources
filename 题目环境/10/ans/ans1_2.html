@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dynamic Content Display</title>
+</head>
+<body>
+    <!-- Thymeleaf 渲染时显示 -->
+    <div th:text="'Thymeleaf Rendered'" th:remove="tag"></div>
+    
+    <!-- 静态 HTML 时显示 -->
+    <div th:remove="all">Static HTML</div>
+</body>
+</html>
